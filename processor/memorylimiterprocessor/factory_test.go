@@ -19,7 +19,7 @@ import (
 	"go.opentelemetry.io/collector/processor/xprocessor"
 )
 
-func TestCreateDefaultConfig(t *testing.T) {
+func TestCreateDefaultConfigCheckStruct(t *testing.T) {
 	factory := NewFactory()
 	require.NotNil(t, factory)
 

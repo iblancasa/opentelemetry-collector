@@ -27,6 +27,16 @@ attributes:
     description: "The transport protocol used for the request (e.g., grpc, http)."
     type: string
 
+config:
+  description: Config defines configuration for the memory limiter extension.
+  properties:
+    memory_limiter:
+      $ref: /internal/memorylimiter.config
+      embed: true
+      go_struct:
+        anonymous: true
+        field_name: Config
+
 tests:
   config:
     check_interval: 5s

@@ -1,0 +1,71 @@
+{
+  "$id": "go.opentelemetry.io/collector/internal/memorylimiter",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "config": {
+      "type": "object",
+      "properties": {
+        "check_interval": {
+          "type": "string",
+          "description": "Is the time between measurements of memory usage for the\npurposes of avoiding going over the limits. Must be greater than zero.\n",
+          "default": "0s",
+          "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+        },
+        "garbage_collector": {
+          "type": "object",
+          "description": "Garbage collector configuration section. Use enabled false to disable the memory limiter's forced garbage collection.",
+          "default": {},
+          "additionalProperties": true
+        },
+        "limit_mib": {
+          "type": "integer",
+          "description": "Is the maximum amount of memory, in MiB, targeted to be\nallocated by the process.\n",
+          "default": 0
+        },
+        "limit_percentage": {
+          "type": "integer",
+          "description": "Is the maximum amount of memory, in %, targeted to be\nallocated by the process. The fixed memory settings limit_mib has a higher precedence.\n",
+          "default": 0,
+          "maximum": 100
+        },
+        "max_gc_interval_when_hard_limited": {
+          "type": "string",
+          "description": "Caps the exponential backoff between forced\nGC calls in hard-limited mode. Same semantics as\nmax_gc_interval_when_soft_limited but applies to the hard-limit path.\nSet to 0 to disable the exponential backoff on this path.\n",
+          "default": "30s",
+          "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+        },
+        "max_gc_interval_when_soft_limited": {
+          "type": "string",
+          "description": "Caps the exponential backoff between forced\nGC calls in soft-limited mode. When a forced GC fails to reclaim memory\n(e.g., held by live references in exporter queues during a downstream\noutage), the interval doubles starting from min_gc_interval_when_soft_limited\n(or 95% of check_interval, whichever is larger) up to this cap. It resets\nto zero whenever a GC is effective or memory drops on its own.\nSet to 0 to disable the exponential backoff on this path; the interval\nwill not grow beyond the configured min.\n",
+          "default": "30s",
+          "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+        },
+        "min_gc_interval_when_hard_limited": {
+          "type": "string",
+          "description": "Minimum interval between forced GC when in hard (=limit_mib) limited mode.\nZero value means no minimum interval.\nGCs is a CPU-heavy operation and executing it too frequently may affect the recovery capabilities of the collector.\n",
+          "default": "0s",
+          "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+        },
+        "min_gc_interval_when_soft_limited": {
+          "type": "string",
+          "description": "Minimum interval between forced GC when in soft (=limit_mib - spike_limit_mib) limited mode.\nZero value means no minimum interval.\nGCs is a CPU-heavy operation and executing it too frequently may affect the recovery capabilities of the collector.\n",
+          "default": "10s",
+          "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+        },
+        "spike_limit_mib": {
+          "type": "integer",
+          "description": "Is the maximum, in MiB, spike expected between the\nmeasurements of memory usage.\n",
+          "default": 0
+        },
+        "spike_limit_percentage": {
+          "type": "integer",
+          "description": "Is the maximum, in percents against the total memory,\nspike expected between the measurements of memory usage.\n",
+          "default": 0,
+          "maximum": 100
+        }
+      },
+      "description": "Config defines the memory limiter configuration shared by the memory_limiter processor and extension."
+    }
+  },
+  "title": "pkg/memorylimiter"
+}

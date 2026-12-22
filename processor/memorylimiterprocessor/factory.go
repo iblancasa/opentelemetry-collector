@@ -12,7 +12,6 @@ import (
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/consumer"
 	"go.opentelemetry.io/collector/consumer/xconsumer"
-	"go.opentelemetry.io/collector/internal/memorylimiter"
 	"go.opentelemetry.io/collector/internal/telemetry"
 	"go.opentelemetry.io/collector/processor"
 	"go.opentelemetry.io/collector/processor/memorylimiterprocessor/internal/metadata"
@@ -43,12 +42,6 @@ func NewFactory() processor.Factory {
 		xprocessor.WithLogs(f.createLogs, metadata.LogsStability),
 		xprocessor.WithProfiles(f.createProfiles, metadata.ProfilesStability),
 	)
-}
-
-// CreateDefaultConfig creates the default configuration for processor. Notice
-// that the default configuration is expected to fail for this processor.
-func createDefaultConfig() component.Config {
-	return memorylimiter.NewDefaultConfig()
 }
 
 func (f *factory) createTraces(

@@ -1,3 +1,4 @@
+description: Config defines configuration for the memory limiter extension.
 type: object
 allOf:
   - $ref: /internal/memorylimiter.config

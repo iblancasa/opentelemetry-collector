@@ -140,45 +140,45 @@ func TestMetricsMemoryPressureResponse(t *testing.T) {
 	}{
 		{
 			name: "Below memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    1800,
 			expectError: true,
 		},
 		{
 			name: "Below memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 10,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 11,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: true,
 		},
@@ -224,12 +224,12 @@ func TestMetricsMemoryPressureResponse(t *testing.T) {
 
 func TestMetricsTelemetry(t *testing.T) {
 	tel := componenttest.NewTelemetry()
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 50,
 		MemorySpikePercentage: 10,
 		GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-	}
+	}}
 	metrics, err := NewFactory().CreateMetrics(context.Background(), metadatatest.NewSettings(tel), cfg, consumertest.NewNop())
 	require.NoError(t, err)
 	require.NoError(t, metrics.Start(context.Background(), componenttest.NewNopHost()))
@@ -265,45 +265,45 @@ func TestTraceMemoryPressureResponse(t *testing.T) {
 	}{
 		{
 			name: "Below memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    1800,
 			expectError: true,
 		},
 		{
 			name: "Below memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 10,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 11,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: true,
 		},
@@ -360,45 +360,45 @@ func TestLogMemoryPressureResponse(t *testing.T) {
 	}{
 		{
 			name: "Below memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    1800,
 			expectError: true,
 		},
 		{
 			name: "Below memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 10,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 11,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: true,
 		},
@@ -455,45 +455,45 @@ func TestProfileMemoryPressureResponse(t *testing.T) {
 	}{
 		{
 			name: "Below memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    1800,
 			expectError: true,
 		},
 		{
 			name: "Below memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 10,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 11,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: true,
 		},

@@ -5,10 +5,8 @@ package memorylimiter // import "go.opentelemetry.io/collector/internal/memoryli
 
 import (
 	"errors"
-	"time"
 
 	"go.opentelemetry.io/collector/component"
-	"go.opentelemetry.io/collector/config/configoptional"
 )
 
 var (
@@ -27,74 +25,10 @@ var (
 	)
 )
 
-// GarbageCollectorConfig defines configuration for garbage collection.
-type GarbageCollectorConfig struct{}
-
-// Config defines configuration for memory memoryLimiter processor.
-type Config struct {
-	// CheckInterval is the time between measurements of memory usage for the
-	// purposes of avoiding going over the limits. Must be greater than zero.
-	CheckInterval time.Duration `mapstructure:"check_interval"`
-
-	// MinGCIntervalWhenSoftLimited minimum interval between forced GC when in soft (=limit_mib - spike_limit_mib) limited mode.
-	// Zero value means no minimum interval.
-	// GCs is a CPU-heavy operation and executing it too frequently may affect the recovery capabilities of the collector.
-	MinGCIntervalWhenSoftLimited time.Duration `mapstructure:"min_gc_interval_when_soft_limited"`
-
-	// MinGCIntervalWhenHardLimited minimum interval between forced GC when in hard (=limit_mib) limited mode.
-	// Zero value means no minimum interval.
-	// GCs is a CPU-heavy operation and executing it too frequently may affect the recovery capabilities of the collector.
-	MinGCIntervalWhenHardLimited time.Duration `mapstructure:"min_gc_interval_when_hard_limited"`
-
-	// MaxGCIntervalWhenSoftLimited caps the exponential backoff between forced
-	// GC calls in soft-limited mode. When a forced GC fails to reclaim memory
-	// (e.g., held by live references in exporter queues during a downstream
-	// outage), the interval doubles starting from min_gc_interval_when_soft_limited
-	// (or 95% of check_interval, whichever is larger) up to this cap. It resets
-	// to zero whenever a GC is effective or memory drops on its own.
-	// Set to 0 to disable the exponential backoff on this path; the interval
-	// will not grow beyond the configured min.
-	MaxGCIntervalWhenSoftLimited time.Duration `mapstructure:"max_gc_interval_when_soft_limited"`
-
-	// MaxGCIntervalWhenHardLimited caps the exponential backoff between forced
-	// GC calls in hard-limited mode. Same semantics as
-	// MaxGCIntervalWhenSoftLimited but applies to the hard-limit path.
-	// Set to 0 to disable the exponential backoff on this path.
-	MaxGCIntervalWhenHardLimited time.Duration `mapstructure:"max_gc_interval_when_hard_limited"`
-
-	// GarbageCollector configuration section. Use enabled: false to disable the memory limiter's forced garbage collection.
-	GarbageCollector configoptional.Optional[GarbageCollectorConfig] `mapstructure:"garbage_collector"`
-
-	// MemoryLimitMiB is the maximum amount of memory, in MiB, targeted to be
-	// allocated by the process.
-	MemoryLimitMiB uint32 `mapstructure:"limit_mib"`
-
-	// MemorySpikeLimitMiB is the maximum, in MiB, spike expected between the
-	// measurements of memory usage.
-	MemorySpikeLimitMiB uint32 `mapstructure:"spike_limit_mib"`
-
-	// MemoryLimitPercentage is the maximum amount of memory, in %, targeted to be
-	// allocated by the process. The fixed memory settings MemoryLimitMiB has a higher precedence.
-	MemoryLimitPercentage uint32 `mapstructure:"limit_percentage"`
-
-	// MemorySpikePercentage is the maximum, in percents against the total memory,
-	// spike expected between the measurements of memory usage.
-	MemorySpikePercentage uint32 `mapstructure:"spike_limit_percentage"`
-}
-
 var _ component.Config = (*Config)(nil)
 
-func NewDefaultConfig() *Config {
-	return &Config{
-		MinGCIntervalWhenSoftLimited: 10 * time.Second,
-		MaxGCIntervalWhenSoftLimited: 30 * time.Second,
-		MaxGCIntervalWhenHardLimited: 30 * time.Second,
-		GarbageCollector:             configoptional.Some(GarbageCollectorConfig{}),
-	}
-}
-
-// Validate checks if the processor configuration is valid
-func (cfg *Config) Validate() error {
+// validateConfig checks if the memory limiter configuration is valid.
+func validateConfig(cfg *Config) error {
 	if cfg.CheckInterval <= 0 {
 		return errCheckIntervalOutOfRange
 	}
@@ -134,4 +68,12 @@ func (cfg *Config) Validate() error {
 		return errSpikeLimitPercentageOutOfRange
 	}
 	return nil
+}
+
+// GarbageCollectorConfig defines configuration for garbage collection.
+type GarbageCollectorConfig struct{}
+
+// getDefaultGarbageCollector returns the default garbage collector configuration.
+func getDefaultGarbageCollector() GarbageCollectorConfig {
+	return GarbageCollectorConfig{}
 }

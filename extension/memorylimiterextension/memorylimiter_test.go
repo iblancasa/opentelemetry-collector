@@ -61,11 +61,11 @@ func (m *mockServerStream) Context() context.Context {
 
 func TestCreateExtension(t *testing.T) {
 	factory := NewFactory()
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 99,
 		MemorySpikePercentage: 99,
-	}
+	}}
 
 	set := extensiontest.NewNopSettings(extensiontest.NopType)
 	set.ID = component.NewID(component.MustNewType("memory_limiter"))
@@ -91,11 +91,11 @@ func newRefusingMemoryLimiter(t *testing.T, telemetrySettings component.Telemetr
 		memorylimiter.ReadMemStatsFn = runtime.ReadMemStats
 	})
 
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 50,
 		MemorySpikePercentage: 1,
-	}
+	}}
 
 	ml, err := newMemoryLimiter(cfg, zap.NewNop(), telemetrySettings)
 	require.NoError(t, err)
@@ -116,11 +116,11 @@ func TestNewMemoryLimiter_Error(t *testing.T) {
 		return 0, errors.New("failed to get total memory")
 	}
 
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 80,
 		MemorySpikePercentage: 10,
-	}
+	}}
 
 	ext, err := newMemoryLimiter(cfg, zap.NewNop(), componenttest.NewNopTelemetrySettings())
 
@@ -140,45 +140,45 @@ func TestMemoryPressureResponse(t *testing.T) {
 	}{
 		{
 			name: "Below memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memAllocLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 1,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    1800,
 			expectError: true,
 		},
 		{
 			name: "Below memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 10,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: false,
 		},
 		{
 			name: "Above memSpikeLimit",
-			mlCfg: &Config{
+			mlCfg: &Config{Config: memorylimiter.Config{
 				CheckInterval:         time.Second,
 				MemoryLimitPercentage: 50,
 				MemorySpikePercentage: 11,
 				GarbageCollector:      configoptional.Some(memorylimiter.GarbageCollectorConfig{}),
-			},
+			}},
 			memAlloc:    800,
 			expectError: true,
 		},
@@ -229,11 +229,11 @@ func TestCreateExtension_TelemetryBuilderError(t *testing.T) {
 func TestGRPCUnaryInterceptor_Normal(t *testing.T) {
 	ctx := context.Background()
 
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 99,
 		MemorySpikePercentage: 99,
-	}
+	}}
 
 	ml, err := newMemoryLimiter(cfg, zap.NewNop(), componenttest.NewNopTelemetrySettings())
 	require.NoError(t, err)
@@ -273,11 +273,11 @@ func TestGRPCUnaryInterceptor_Refused(t *testing.T) {
 func TestGRPCStreamInterceptor_Normal(t *testing.T) {
 	ctx := context.Background()
 
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 99,
 		MemorySpikePercentage: 99,
-	}
+	}}
 
 	ml, err := newMemoryLimiter(cfg, zap.NewNop(), componenttest.NewNopTelemetrySettings())
 	require.NoError(t, err)
@@ -338,11 +338,11 @@ func TestGRPCStreamInterceptor_Refused(t *testing.T) {
 func TestWrapHTTPHandler_Normal(t *testing.T) {
 	ctx := context.Background()
 
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 99,
 		MemorySpikePercentage: 99,
-	}
+	}}
 
 	ml, err := newMemoryLimiter(cfg, zap.NewNop(), componenttest.NewNopTelemetrySettings())
 	require.NoError(t, err)
@@ -410,11 +410,11 @@ func TestWrapHTTPHandler_Refused(t *testing.T) {
 }
 
 func TestGetGRPCServerOptions(t *testing.T) {
-	cfg := &Config{
+	cfg := &Config{Config: memorylimiter.Config{
 		CheckInterval:         time.Second,
 		MemoryLimitPercentage: 99,
 		MemorySpikePercentage: 99,
-	}
+	}}
 
 	ml, err := newMemoryLimiter(cfg, zap.NewNop(), componenttest.NewNopTelemetrySettings())
 	require.NoError(t, err)

@@ -71,3 +71,13 @@ telemetry:
       sum:
         value_type: int
         monotonic: true
+
+config:
+  description: Config defines configuration for the memory limiter processor.
+  properties:
+    memory_limiter:
+      $ref: /internal/memorylimiter.config
+      embed: true
+      go_struct:
+        anonymous: true
+        field_name: Config

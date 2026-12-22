@@ -15,7 +15,7 @@ import (
 	"go.opentelemetry.io/collector/extension/memorylimiterextension/internal/metadatatest"
 )
 
-func TestCreateDefaultConfig(t *testing.T) {
+func TestCreateDefaultConfigCheckStruct(t *testing.T) {
 	factory := NewFactory()
 	require.NotNil(t, factory)
 

@@ -46,7 +46,7 @@ func newMemoryLimiter(cfg *Config, logger *zap.Logger, telemetrySettings compone
 		return nil, err
 	}
 
-	ml, err := memorylimiter.NewMemoryLimiter(cfg, logger)
+	ml, err := memorylimiter.NewMemoryLimiter(&cfg.Config, logger)
 	if err != nil {
 		telemetryBuilder.Shutdown()
 		return nil, err
